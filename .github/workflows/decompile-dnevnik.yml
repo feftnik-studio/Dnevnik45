@@ -19,11 +19,13 @@ jobs:
         run: |
           curl -fL --retry 3 "https://github.com/feftnik-studio/Dnevnik45/releases/download/Tets/ru.eljur.kurgan-202609180.xapk" -o app.xapk
           unzip -q app.xapk -d xapk
-      - name: Decompile main APK
+      - name: Decompile main APK (some obfuscated methods may fail)
+        continue-on-error: true
         run: |
           mkdir -p decompiled
-          ./jadx/bin/jadx --no-res --show-bad-code -d decompiled xapk/ru.eljur.kurgan.apk
+          ./jadx/bin/jadx --no-res --show-bad-code --escape-unicode -d decompiled xapk/ru.eljur.kurgan.apk
       - name: Upload decompiled source
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dnevnik-jadx-source
