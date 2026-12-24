@@ -1,0 +1,34 @@
+name: Extract Dnevnik XAPK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release XAPK
+        run: |
+          curl -fL --retry 3 \
+            "https://github.com/feftnik-studio/Dnevnik45/releases/download/Tets/ru.eljur.kurgan-202609180.xapk" \
+            -o ru.eljur.kurgan.xapk
+
+      - name: Extract APK files
+        run: |
+          mkdir -p extracted
+          unzip -q ru.eljur.kurgan.xapk -d extracted
+          echo "Files inside XAPK:"
+          find extracted -maxdepth 3 -type f -printf '%p (%s bytes)\n'
+
+      - name: Upload XAPK and extracted contents
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnevnik-xapk-analysis
+          path: |
+            ru.eljur.kurgan.xapk
+            extracted/**
+          if-no-files-found: error
+          retention-days: 3
