@@ -1,0 +1,32 @@
+name: Decompile Dnevnik APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download JADX
+        run: |
+          curl -fL --retry 3 https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip -o jadx.zip
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+      - name: Download XAPK
+        run: |
+          curl -fL --retry 3 "https://github.com/feftnik-studio/Dnevnik45/releases/download/Tets/ru.eljur.kurgan-202609180.xapk" -o app.xapk
+          unzip -q app.xapk -d xapk
+      - name: Decompile main APK
+        run: |
+          mkdir -p decompiled
+          ./jadx/bin/jadx --no-res --show-bad-code -d decompiled xapk/ru.eljur.kurgan.apk
+      - name: Upload decompiled source
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnevnik-jadx-source
+          path: decompiled/
+          if-no-files-found: error
+          retention-days: 3
